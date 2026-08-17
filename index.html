@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PubMatic Recognition — Nominate a teammate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F12;
+    --surface:#12181C;
+    --surface-2:#171F24;
+    --line:#222C32;
+    --cyan:#4DC6E9;
+    --cyan-dim:#2E8FAE;
+    --text:#F7F8F8;
+    --text-dim:#9AA5AB;
+    --text-faint:#5C6B71;
+    --warn:#E8B978;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001s !important; transition-duration:0.001s !important;}
+  }
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; opacity:0.025; z-index:1;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    min-height:78vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:7vh 8vw 6vh;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .wall{
+    position:absolute; inset:0; z-index:0;
+    overflow:hidden;
+  }
+  .shoutout{
+    position:absolute;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(13px,1.4vw,17px);
+    color:var(--text-faint);
+    white-space:nowrap;
+    opacity:0;
+    animation:drift 22s ease-in-out infinite;
+  }
+  .shoutout b{color:var(--cyan-dim); font-weight:500;}
+  @keyframes drift{
+    0%{opacity:0; transform:translateX(40px);}
+    12%{opacity:0.55;}
+    80%{opacity:0.55;}
+    100%{opacity:0; transform:translateX(-40px);}
+  }
+  .hero-content{position:relative; z-index:2; max-width:760px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12.5px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:22px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan);}
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(36px,5.2vw,62px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+    color:var(--text);
+    margin-bottom:20px;
+  }
+  h1 span{color:var(--cyan);}
+  .hero p{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:540px;
+    margin-bottom:32px;
+  }
+  .hero-cta{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--cyan); color:#04222E;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:8px;
+    border:none; cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hero-cta:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(77,198,233,0.25);}
+  .hero-cta svg{transition:transform 0.15s ease;}
+  .hero-cta:hover svg{transform:translateY(2px);}
+
+  /* ===== FORM SECTION ===== */
+  .formwrap{
+    max-width:680px;
+    margin:0 auto;
+    padding:90px 24px 120px;
+  }
+  .notice{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+    margin-bottom:52px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .notice b{color:var(--text);}
+  .card-label{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:8px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .card-label .num{
+    width:22px; height:22px; border-radius:50%;
+    background:var(--surface-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--cyan); font-weight:700;
+  }
+  .step{margin-bottom:52px;}
+  .step-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:21px; font-weight:600;
+    margin-bottom:6px;
+  }
+  .step-sub{font-size:14px; color:var(--text-dim); margin-bottom:20px;}
+
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:560px){.field-row{grid-template-columns:1fr;}}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:13px; font-weight:500; color:var(--text-dim);
+    margin-bottom:7px;
+  }
+  .field label .req{color:var(--cyan); margin-left:2px;}
+  .field input, .field select, .field textarea{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:11px 13px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    outline:none;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .field textarea{resize:vertical; min-height:78px; line-height:1.55;}
+  .field input::placeholder, .field textarea::placeholder{color:var(--text-faint);}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--cyan-dim);
+    background:var(--surface-2);
+  }
+  .field.error input, .field.error textarea, .field.error select {
+    border-color: #E24B4A;
+  }
+  .error-text {
+    font-size: 12px;
+    color: #E24B4A;
+    margin-top: 4px;
+  }
+  .field select{
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239AA5AB' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 13px center;
+  }
+  .hint{font-size:12px; color:var(--text-faint); margin-top:6px;}
+
+  /* Award stamp picker */
+  .stamp-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+  @media (max-width:560px){.stamp-grid{grid-template-columns:1fr;}}
+  .stamp{
+    position:relative;
+    border:1.5px dashed var(--line);
+    border-radius:9px;
+    padding:15px 16px;
+    cursor:pointer;
+    transition:border-color 0.15s ease, transform 0.08s ease, background 0.15s ease;
+    background:var(--surface);
+  }
+  .stamp input{position:absolute; opacity:0; pointer-events:none;}
+  .stamp:hover{border-color:var(--cyan-dim);}
+  .stamp:active{transform:scale(0.98);}
+  .stamp .tag{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600; font-size:14.5px;
+    color:var(--text);
+    margin-bottom:4px;
+  }
+  .stamp .meta{font-size:11.5px; color:var(--text-faint);}
+  .stamp .level{
+    display:inline-block;
+    margin-top:8px;
+    font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+    padding:3px 8px; border-radius:20px;
+  }
+  .stamp .level.mgr{background:rgba(77,198,233,0.12); color:var(--cyan);}
+  .stamp .level.dir{background:rgba(232,185,120,0.12); color:var(--warn);}
+  .stamp.selected{
+    border-style:solid;
+    border-color:var(--cyan);
+    background:rgba(77,198,233,0.06);
+  }
+  .stamp.selected::after{
+    content:"✓ SELECTED";
+    position:absolute; top:14px; right:14px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:9.5px; font-weight:700; letter-spacing:0.08em;
+    color:var(--cyan);
+    transform:rotate(4deg);
+  }
+
+  .toggle-row{
+    display:flex; align-items:center; gap:10px;
+    cursor:pointer;
+    margin-bottom:20px;
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .toggle-row input{width:18px; height:18px; cursor:pointer;}
+
+  .divider{border:none; border-top:1px solid var(--line); margin:52px 0;}
+
+  .submit-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+  }
+  .submit-note{font-size:13px; color:var(--text-dim); margin:0;}
+  .submit-btn{
+    background:var(--cyan); color:#04222E;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:8px; border:none; cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .submit-btn:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(77,198,233,0.25);}
+
+  .success{
+    display:none;
+    text-align:center;
+    padding:60px 24px;
+  }
+  .success.show{display:block;}
+  .success .check{
+    width:56px; height:56px; margin:0 auto 24px;
+    border-radius:50%; background:rgba(77,198,233,0.1);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .success h2{font-family:'Space Grotesk',sans-serif; font-size:26px; margin-bottom:10px; font-weight:600;}
+  .success p{color:var(--text-dim); max-width:420px; margin:0 auto;}
+
+  .footer-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-faint);
+    padding:20px;
+    margin-top:40px;
+  }
+  .footer-note a{color:var(--cyan); text-decoration:none;}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<section class="hero">
+  <div class="wall" id="wall"></div>
+  <div class="hero-content">
+    <div class="eyebrow"><span class="dot"></span>PubMatic Recognition</div>
+    <h1>Someone on your team<br>did something <span>worth saying out loud.</span></h1>
+    <p>Tell us about it. Two minutes, five categories, and it lands straight with the people who can act on it.</p>
+    <button class="hero-cta" onclick="document.getElementById('formtop').scrollIntoView({behavior:'smooth'})">
+      Nominate someone
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v11M2 7l5 5 5-5" stroke="#04222E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</section>
+
+<div class="formwrap" id="formtop">
+
+  <form id="nomForm">
+
+    <div class="notice">
+      <span>💬</span>
+      <span>This goes straight to the <b>Recognition team</b> — no separate approval step to track. If a manager or director sign-off is needed for the award, we'll loop them in.</span>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="card-label"><span class="num">1</span>About you</div>
+      <div class="step-title">Who's nominating?</div>
+      <div class="field-row">
+        <div class="field" id="nomNameField">
+          <label>Your name <span class="req">*</span></label>
+          <input type="text" id="nomName" placeholder="e.g. Priya Sharma">
+          <div class="error-text" id="nomName-error"></div>
+        </div>
+        <div class="field" id="nomEmailField">
+          <label>Your email <span class="req">*</span></label>
+          <input type="email" id="nomEmail" placeholder="you@pubmatic.com">
+          <div class="error-text" id="nomEmail-error"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="card-label"><span class="num">2</span>The award</div>
+      <div class="step-title">What kind of shoutout is this?</div>
+      <div class="step-sub">Pick the one that fits best — you can only choose one.</div>
+      <div id="awardError" class="error-text"></div>
+
+      <div class="stamp-grid" id="stampGrid">
+        <label class="stamp" data-award="teamwork">
+          <input type="radio" name="award">
+          <div class="tag">#Teamwork</div>
+          <div class="meta">Ace team player, exemplary cooperation</div>
+          <span class="level mgr">Manager+ sign-off</span>
+        </label>
+        <label class="stamp" data-award="action">
+          <input type="radio" name="award">
+          <div class="tag">#Biased Towards Action</div>
+          <div class="meta">Went above and beyond, decisive call</div>
+          <span class="level mgr">Manager+ sign-off</span>
+        </label>
+        <label class="stamp" data-award="communication">
+          <input type="radio" name="award">
+          <div class="tag">#Communication</div>
+          <div class="meta">Transparent, honest, gets results</div>
+          <span class="level mgr">Manager+ sign-off</span>
+        </label>
+        <label class="stamp" data-award="integrity">
+          <input type="radio" name="award">
+          <div class="tag">#Integrity</div>
+          <div class="meta">Consistent, fair, owns their word</div>
+          <span class="level dir">Director+ sign-off</span>
+        </label>
+        <label class="stamp" data-award="innovation">
+          <input type="radio" name="award">
+          <div class="tag">#Innovation</div>
+          <div class="meta">Turned an idea into something real</div>
+          <span class="level dir">Director+ sign-off</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="card-label"><span class="num">3</span>Who it's for</div>
+      <div class="step-title">Who are you recognizing?</div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="teamToggle"> This is for a team, not one person
+      </label>
+
+      <div class="field-row">
+        <div class="field" id="recipientNameField">
+          <label>Nominee's name <span class="req">*</span></label>
+          <input type="text" id="recipientName" placeholder="Full name">
+          <div class="error-text" id="recipientName-error"></div>
+        </div>
+        <div class="field" id="recipientEmailField">
+          <label>Nominee's email <span class="req">*</span></label>
+          <input type="email" id="recipientEmail" placeholder="colleague@pubmatic.com">
+          <div class="error-text" id="recipientEmail-error"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field" id="verticalField">
+          <label>Team / vertical <span class="req">*</span></label>
+          <input type="text" id="vertical" placeholder="e.g. Revenue Operations">
+          <div class="error-text" id="vertical-error"></div>
+        </div>
+        <div class="field" id="managerNameField">
+          <label>Their manager's name <span class="req">*</span></label>
+          <input type="text" id="managerName" placeholder="So we can loop them in if needed">
+          <div class="error-text" id="managerName-error"></div>
+        </div>
+      </div>
+
+      <div class="field" id="teamFields" style="display:none;">
+        <label>Other team members</label>
+        <textarea id="teamMembers" placeholder="One name per line, e.g.&#10;Anita Rao&#10;Rahul Mehta"></textarea>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="card-label"><span class="num">4</span>The story</div>
+      <div class="step-title">What did they do?</div>
+      <div class="step-sub">Be specific — this becomes the line we read out and the line on the certificate.</div>
+
+      <div class="field" id="storyField">
+        <label>What happened, and why it mattered <span class="req">*</span></label>
+        <textarea id="story" placeholder="In a sentence or two: what did they do, and what was the impact?"></textarea>
+        <div class="error-text" id="story-error"></div>
+      </div>
+      <div class="field">
+        <label>Certificate line</label>
+        <textarea id="certLine" placeholder="A short, public-friendly version for the certificate — no confidential details, customer names, or numbers."></textarea>
+        <div class="hint">Leave blank and we'll draft one from your answer above.</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="submit-bar">
+      <p class="submit-note">Goes to recognition@pubmatic.com and the #cheersfrompeers channel for processing.</p>
+      <button type="submit" class="submit-btn">Send nomination</button>
+    </div>
+
+  </form>
+
+  <div class="success" id="successState">
+    <div class="check">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#4DC6E9" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Sent.</h2>
+    <p>The Recognition team has it. If it needs a manager or director's sign-off, we'll handle that conversation directly.</p>
+  </div>
+
+</div>
+
+<p class="footer-note">PubMatic Employee Recognition · Questions → <a href="mailto:recognition@pubmatic.com">recognition@pubmatic.com</a></p>
+
+<script>
+  const POWER_AUTOMATE_ENDPOINT = 'https://defaultbcb2a76bfc044064a66750e23b9d7e.c9.environment.api.powerplatform.com/powerautomate/automations/direct/cu/30/workflows/44d3d25ab6764981926a1f497f073563/triggers/manual/paths/invoke?api-version=1';
+
+  const awardData = {
+    teamwork: { name: '#Teamwork', desc: 'Ace team player, exemplary cooperation' },
+    action: { name: '#Biased Towards Action', desc: 'Went above and beyond, decisive call' },
+    communication: { name: '#Communication', desc: 'Transparent, honest, gets results' },
+    integrity: { name: '#Integrity', desc: 'Consistent, fair, owns their word' },
+    innovation: { name: '#Innovation', desc: 'Turned an idea into something real' }
+  };
+
+  // Stamp selector
+  document.querySelectorAll('.stamp').forEach(function(stamp){
+    stamp.addEventListener('click', function(){
+      document.querySelectorAll('.stamp').forEach(function(s){ s.classList.remove('selected'); });
+      stamp.classList.add('selected');
+      stamp.querySelector('input').checked = true;
+      document.getElementById('awardError').textContent = '';
+    });
+  });
+
+  // Team toggle
+  document.getElementById('teamToggle').addEventListener('change', function(){
+    document.getElementById('teamFields').style.display = this.checked ? 'block' : 'none';
+  });
+
+  // Clear errors on input
+  ['nomName', 'nomEmail', 'recipientName', 'recipientEmail', 'vertical', 'managerName', 'story'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', function() {
+        document.getElementById(id + '-error').textContent = '';
+        document.getElementById(id + 'Field').classList.remove('error');
+      });
+    }
+  });
+
+  // Ambient wall of sample shoutouts
+  var samples = [
+    '<b>#Innovation</b> — Rohan, for the bid-response rebuild',
+    '<b>#Teamwork</b> — Sales Ops, for the Q3 close sprint',
+    '<b>#Communication</b> — Meera, for the client escalation',
+    '<b>#Biased Towards Action</b> — Devansh, weekend incident fix',
+    '<b>#Integrity</b> — Lina, for owning the data error',
+    '<b>#Innovation</b> — Platform team, the new onboarding flow'
+  ];
+  var wall = document.getElementById('wall');
+  function spawn(){
+    var el = document.createElement('div');
+    el.className = 'shoutout';
+    el.innerHTML = samples[Math.floor(Math.random()*samples.length)];
+    el.style.top = (Math.random()*80 + 5) + '%';
+    el.style.left = (Math.random()*60 + 5) + '%';
+    el.style.animationDuration = (18 + Math.random()*8) + 's';
+    wall.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 26000);
+  }
+  for(var i=0;i<4;i++){ setTimeout(spawn, i*2500); }
+  setInterval(spawn, 5000);
+
+  // Form submission
+  document.getElementById('nomForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    // Validate
+    let hasErrors = false;
+    const nomName = document.getElementById('nomName').value.trim();
+    const nomEmail = document.getElementById('nomEmail').value.trim();
+    const selectedAward = document.querySelector('.stamp.selected');
+    const recipientName = document.getElementById('recipientName').value.trim();
+    const recipientEmail = document.getElementById('recipientEmail').value.trim();
+    const vertical = document.getElementById('vertical').value.trim();
+    const managerName = document.getElementById('managerName').value.trim();
+    const story = document.getElementById('story').value.trim();
+
+    if (!nomName) {
+      document.getElementById('nomName-error').textContent = 'Required';
+      document.getElementById('nomNameField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!nomEmail) {
+      document.getElementById('nomEmail-error').textContent = 'Required';
+      document.getElementById('nomEmailField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!selectedAward) {
+      document.getElementById('awardError').textContent = 'Pick an award';
+      hasErrors = true;
+    }
+    if (!recipientName) {
+      document.getElementById('recipientName-error').textContent = 'Required';
+      document.getElementById('recipientNameField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!recipientEmail) {
+      document.getElementById('recipientEmail-error').textContent = 'Required';
+      document.getElementById('recipientEmailField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!vertical) {
+      document.getElementById('vertical-error').textContent = 'Required';
+      document.getElementById('verticalField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!managerName) {
+      document.getElementById('managerName-error').textContent = 'Required';
+      document.getElementById('managerNameField').classList.add('error');
+      hasErrors = true;
+    }
+    if (!story) {
+      document.getElementById('story-error').textContent = 'Required';
+      document.getElementById('storyField').classList.add('error');
+      hasErrors = true;
+    }
+
+    if (hasErrors) return;
+
+    const awardId = selectedAward.dataset.award;
+    const teamMembers = document.getElementById('teamMembers').value;
+    const certLine = document.getElementById('certLine').value;
+    const isTeam = document.getElementById('teamToggle').checked;
+
+    // Build payload
+    const payload = {
+      nominator: {
+        name: nomName,
+        email: nomEmail
+      },
+      award: {
+        category: awardId,
+        name: awardData[awardId].name,
+        description: awardData[awardId].desc
+      },
+      nominee: {
+        name: recipientName,
+        email: recipientEmail,
+        vertical: vertical,
+        managerName: managerName
+      },
+      isTeam: isTeam,
+      teamMembers: teamMembers,
+      story: story,
+      certificateLine: certLine
+    };
+
+    try {
+      const response = await fetch(POWER_AUTOMATE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        document.getElementById('nomForm').style.display = 'none';
+        document.getElementById('successState').classList.add('show');
+      } else {
+        alert('Submission failed. Please try again.');
+      }
+    } catch (error) {
+      alert('Network error. Please check your connection and try again.');
+    }
+  });
+</script>
+
+</body>
+</html>
